@@ -59,36 +59,44 @@ overrides the ones it sets itself. Bases may chain (up to 8 levels); cycles and
 missing files are errors. Each proxy needs its own `WOL_LISTEN_PORT` on a given
 `WOL_LISTEN_HOST`.
 
-## Install on the phone (Termux), step by step
+## Install directly on the phone (Termux)
 
-You need **one file**: `wol-wake-proxy-termux-installer.sh` (it embeds the whole
-program; it downloads nothing except the `python` package if missing).
+No PC or Git clone is needed. The installer contains the program and control
+script; it configures and installs them on the device.
 
-### 1. On the PC: check the file
+The GitHub repository is **private**, so downloading it requires a GitHub
+personal access token with read-only **Contents** access to
+`MarceloZapatta/wol-wake-proxy`. Create a fine-grained token in
+[GitHub settings](https://github.com/settings/personal-access-tokens), selecting
+this repository and granting **Contents: Read-only**. Keep the token secret.
 
-```sh
-cd /home/marcelo/orca/wol-wake-proxy
-python3 build_installer.py          # only if you changed the code; regenerates the installer
-sha256sum wol-wake-proxy-termux-installer.sh
+In Termux, install curl if needed, then download and run the installer:
+
+```bash
+pkg install curl
+read -rs -p "GitHub token: " GITHUB_TOKEN; echo
+if printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" |
+  curl --fail --silent --show-error --location --config - \
+    -H "Accept: application/vnd.github.raw+json" \
+    -o wol-wake-proxy-termux-installer.sh \
+    "https://api.github.com/repos/MarceloZapatta/wol-wake-proxy/contents/wol-wake-proxy-termux-installer.sh?ref=master"; then
+  unset GITHUB_TOKEN
+  echo "Download complete."
+else
+  unset GITHUB_TOKEN
+  echo "Download failed; check the token and repository access." >&2
+fi
 ```
 
-Write the hash down.
-
-### 2. Copy it to the phone
-
-In Termux keep SSH running (`sshd`) and find the user with `whoami`. From the
-PC copy it **as a file** (do not use `curl ... | sh`):
+The token is entered without echo and is not saved in shell history. After a
+successful download, optionally inspect the saved file, then run:
 
 ```sh
-scp -P 8022 wol-wake-proxy-termux-installer.sh USER@192.168.15.11:wol-wake-proxy-termux-installer.sh
-```
-
-### 3. In Termux: verify and run
-
-```sh
-sha256sum wol-wake-proxy-termux-installer.sh   # must match the PC's hash
 sh wol-wake-proxy-termux-installer.sh
 ```
+
+Saving the file lets the installer read your answers interactively. Run the
+download again to obtain the latest installer from `master`.
 
 The installer:
 
