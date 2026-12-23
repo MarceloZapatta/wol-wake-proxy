@@ -64,39 +64,18 @@ missing files are errors. Each proxy needs its own `WOL_LISTEN_PORT` on a given
 No PC or Git clone is needed. The installer contains the program and control
 script; it configures and installs them on the device.
 
-The GitHub repository is **private**, so downloading it requires a GitHub
-personal access token with read-only **Contents** access to
-`MarceloZapatta/wol-wake-proxy`. Create a fine-grained token in
-[GitHub settings](https://github.com/settings/personal-access-tokens), selecting
-this repository and granting **Contents: Read-only**. Keep the token secret.
-
 In Termux, install curl if needed, then download and run the installer:
 
-```bash
-pkg install curl
-read -rs -p "GitHub token: " GITHUB_TOKEN; echo
-if printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" |
-  curl --fail --silent --show-error --location --config - \
-    -H "Accept: application/vnd.github.raw+json" \
-    -o wol-wake-proxy-termux-installer.sh \
-    "https://api.github.com/repos/MarceloZapatta/wol-wake-proxy/contents/wol-wake-proxy-termux-installer.sh?ref=master"; then
-  unset GITHUB_TOKEN
-  echo "Download complete."
-else
-  unset GITHUB_TOKEN
-  echo "Download failed; check the token and repository access." >&2
-fi
-```
-
-The token is entered without echo and is not saved in shell history. After a
-successful download, optionally inspect the saved file, then run:
-
 ```sh
+pkg install curl
+curl -fL -o wol-wake-proxy-termux-installer.sh \
+  https://raw.githubusercontent.com/MarceloZapatta/wol-wake-proxy/master/wol-wake-proxy-termux-installer.sh &&
 sh wol-wake-proxy-termux-installer.sh
 ```
 
-Saving the file lets the installer read your answers interactively. Run the
-download again to obtain the latest installer from `master`.
+The installer runs only if the download succeeds. Saving it as a file lets it
+read your answers interactively. Run the download again to obtain the latest
+installer from `master`.
 
 The installer:
 
