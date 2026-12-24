@@ -417,6 +417,25 @@ class MultiProxyTests(InstallerTestCase):
         self.assertIn("listening", self.ctl("logs", "p2").stdout)
         self.assertEqual(self.ctl("stop").returncode, 0)
 
+    def test_remove_deletes_only_the_named_proxy(self):
+        l1, l2 = free_port(), free_port()
+        t1 = Target()
+        self.addCleanup(t1.close)
+        if True:
+            self.assertEqual(self.run_installer(*self.full_answers(t1.port, l1)).returncode, 0)
+            r = self.run_installer("a", "p2", "127.0.0.1", str(t1.port), "aa:bb:cc:dd:ee:01", "", "", str(l2), "n", "n")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(self.ctl("start").returncode, 0)
+            self.assertEqual(self.ctl("remove", "p1").stdout.split("\n")[-1].strip(), "p1: removed")
+            self.assertEqual(self.ctl("list").stdout.split(), ["p2"])
+            self.assertFalse(os.path.exists(os.path.join(self.inst, "run", "p1.pid")))
+            self.assertTrue(os.path.exists(os.path.join(self.inst, "default.conf")))
+            self.assertEqual(self.ctl("status", "p2").returncode, 0)
+            self.assertEqual(self.ctl("remove", "p1").returncode, 1)
+            self.assertEqual(self.ctl("remove").returncode, 2)
+            self.assertEqual(self.ctl("remove", "../default").returncode, 1)
+            self.assertTrue(os.path.exists(os.path.join(self.inst, "default.conf")))
+
     def test_add_refuses_existing_name(self):
         self.assertEqual(self.run_installer(*self.full_answers(8096, free_port())).returncode, 0)
         r = self.run_installer("a", "p1", "p2", "127.0.0.1", "8096", "aa:bb:cc:dd:ee:01", "", "",

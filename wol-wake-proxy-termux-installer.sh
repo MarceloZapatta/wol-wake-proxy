@@ -1004,7 +1004,7 @@ emit_ctl_sh() {
 cat <<'WOL_CTL_SH_EOF'
 #!/bin/sh
 # Control script for wol-wake-proxy (installed next to wol_proxy.py).
-# Usage: wol-proxy {start|stop|restart|status|logs|run|config|list} [name]
+# Usage: wol-proxy {start|stop|restart|status|logs|run|config|list|remove} [name]
 # Each proxy is proxies/<name>.conf, which extends default.conf. Config files are
 # read by wol_proxy.py as plain KEY=VALUE data, never executed.
 # start/stop/restart/status act on every proxy when no name is given.
@@ -1114,6 +1114,15 @@ cmd_status() {
     fi
 }
 
+# Stops the proxy, then deletes its config, pid file and log so it is not started again (boot included).
+# default.conf and the other proxies are untouched.
+cmd_remove() {
+    select_proxy "$1" || return 1
+    cmd_stop "$NAME" || return 1
+    rm -f "$CONF" "$PID_FILE" "$LOG_FILE" || return 1
+    echo "$NAME: removed"
+}
+
 # for_each ACTION [name]: run ACTION on one proxy or on all of them; fail if any fails.
 for_each() {
     action=$1
@@ -1157,6 +1166,10 @@ case ${1:-} in
         ;;
     status) for_each cmd_status "${2:-}" ;;
     list) list_names ;;
+    remove)
+        if [ -z "${2:-}" ]; then echo "wol-proxy: remove needs a proxy name" >&2; exit 2; fi
+        cmd_remove "$2"
+        ;;
     logs)
         require_one "${2:-}" && select_proxy "$ONE" && tail -n "${3:-50}" "$LOG_FILE"
         ;;
@@ -1167,7 +1180,7 @@ case ${1:-} in
         require_one "${2:-}" && select_proxy "$ONE" && echo "$CONF"
         ;;
     *)
-        echo "usage: $0 {start|stop|restart|status|list} [name] | {logs|run|config} [name] [lines]" >&2
+        echo "usage: $0 {start|stop|restart|status|list} [name] | remove name | {logs|run|config} [name] [lines]" >&2
         exit 2
         ;;
 esac
@@ -1524,6 +1537,7 @@ Commands:
   $INSTALL_DIR/wol-proxy logs [name]    show the log
   $INSTALL_DIR/wol-proxy run [name]     run in the foreground (Ctrl+C to stop)
   $INSTALL_DIR/wol-proxy list           list the proxies
+  $INSTALL_DIR/wol-proxy remove NAME    stop and delete a proxy
 To add another proxy, run this installer again and choose [a]dd.
 The proxy does not restart by itself if the process dies, and does not come up after a reboot without the optional boot script.
 It does NOT authenticate clients: use it only on a trusted local network.

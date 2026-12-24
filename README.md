@@ -128,6 +128,7 @@ aborts without changing anything (use `WOL_PROXY_HOME=/other/path sh ...`).
 ~/.wol-wake-proxy/wol-proxy run [name]       # foreground (Ctrl+C to stop)
 ~/.wol-wake-proxy/wol-proxy list             # configured proxies
 ~/.wol-wake-proxy/wol-proxy config [name]    # path of a proxy's config file
+~/.wol-wake-proxy/wol-proxy remove name      # stop it and delete its config, pid file and log
 ```
 
 `logs`, `run` and `config` need a name when more than one proxy exists. PID

@@ -397,6 +397,7 @@ Commands:
   $INSTALL_DIR/wol-proxy logs [name]    show the log
   $INSTALL_DIR/wol-proxy run [name]     run in the foreground (Ctrl+C to stop)
   $INSTALL_DIR/wol-proxy list           list the proxies
+  $INSTALL_DIR/wol-proxy remove NAME    stop and delete a proxy
 To add another proxy, run this installer again and choose [a]dd.
 The proxy does not restart by itself if the process dies, and does not come up after a reboot without the optional boot script.
 It does NOT authenticate clients: use it only on a trusted local network.
