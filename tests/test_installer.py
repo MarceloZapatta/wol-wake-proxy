@@ -426,7 +426,7 @@ class MultiProxyTests(InstallerTestCase):
             r = self.run_installer("a", "p2", "127.0.0.1", str(t1.port), "aa:bb:cc:dd:ee:01", "", "", str(l2), "n", "n")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(self.ctl("start").returncode, 0)
-            self.assertEqual(self.ctl("remove", "p1").stdout.split("\n")[-1].strip(), "p1: removed")
+            self.assertEqual(self.ctl("remove", "p1").stdout.strip().split("\n")[-1], "p1: removed")
             self.assertEqual(self.ctl("list").stdout.split(), ["p2"])
             self.assertFalse(os.path.exists(os.path.join(self.inst, "run", "p1.pid")))
             self.assertTrue(os.path.exists(os.path.join(self.inst, "default.conf")))
